@@ -1,0 +1,43 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Packages
+packages/
+*.nupkg
+
+# Environment / Secrets
+.env
+*.config.user
+App.config.user
+
+# Oracle / Database
+*.log
+*.trc
+*.trm
+*.dmp
+*.audit
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Large Installers and Unrelated Projects
+oracle-ai-database-free-26ai-23.26.1.windows.x64/
+musicWebApp-main*
+Stock_Prediction_And_Management_system-main/
