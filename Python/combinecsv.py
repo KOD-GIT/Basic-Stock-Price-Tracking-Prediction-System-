@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Path to the CSV files in this project
 csv_dir = Path(__file__).resolve().parent.parent / "CSV_Files" / "CSVFiles"
-all_files = glob.glob(str(csv_dir / "*.csv"))
+all_files = [f for f in glob.glob(str(csv_dir / "*.csv")) if "combined_price_data.csv" not in Path(f).name]
 
 print("CSV files found:", all_files)  # Debugging line to check found files
 

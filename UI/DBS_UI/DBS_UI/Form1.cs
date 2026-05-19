@@ -107,45 +107,48 @@ namespace DBS_UI
 
             try
             {
-                OracleConnection conn = new OracleConnection(DBHelper.ConnectionString);
-                conn.Open();
-
-                string query = "SELECT Passwordhash, Role FROM Users WHERE Username = :username";
-                OracleCommand cmd = new OracleCommand(query, conn);
-                cmd.Parameters.Add("username", OracleDbType.Varchar2).Value = username;
-
-                OracleDataReader reader = cmd.ExecuteReader();
-
-                if (reader.Read())
+                using (OracleConnection conn = new OracleConnection(DBHelper.ConnectionString))
                 {
-                    string storedPassword = reader["Passwordhash"].ToString();
-                    string role = reader["Role"].ToString();
+                    conn.Open();
 
-                    if (storedPassword == password)
+                    string query = "SELECT Passwordhash, Role FROM Users WHERE Username = :username";
+                    using (OracleCommand cmd = new OracleCommand(query, conn))
                     {
-                        // BUG FIX #11: Use OrdinalIgnoreCase so "admin", "Admin", "ADMIN" all match.
-                        if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                        cmd.Parameters.Add("username", OracleDbType.Varchar2).Value = username;
+
+                        using (OracleDataReader reader = cmd.ExecuteReader())
                         {
-                            MessageBox.Show("Admins should use the Admin Login button!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
-                        else
-                        {
-                             UserDashboard userDashboard = new UserDashboard(username);
-                               userDashboard.Show();
-                            this.Hide();
+                            if (reader.Read())
+                            {
+                                string storedPassword = reader["Passwordhash"].ToString();
+                                string role = reader["Role"].ToString();
+
+                                if (storedPassword == password)
+                                {
+                                    // BUG FIX #11: Use OrdinalIgnoreCase so "admin", "Admin", "ADMIN" all match.
+                                    if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        MessageBox.Show("Admins should use the Admin Login button!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    }
+                                    else
+                                    {
+                                         UserDashboard userDashboard = new UserDashboard(username);
+                                           userDashboard.Show();
+                                        this.Hide();
+                                    }
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Wrong password!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                }
+                            }
+                            else
+                            {
+                                MessageBox.Show("Username not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }
                         }
                     }
-                    else
-                    {
-                        MessageBox.Show("Wrong password!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
                 }
-                else
-                {
-                    MessageBox.Show("Username not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-
-                conn.Close();
             }
             catch (Exception ex)
             {
@@ -167,44 +170,47 @@ namespace DBS_UI
 
             try
             {
-                OracleConnection conn = new OracleConnection(DBHelper.ConnectionString);
-                conn.Open();
-                string query = "SELECT Passwordhash, Role FROM Users WHERE Username = :username";
-                OracleCommand cmd = new OracleCommand(query, conn);
-                cmd.Parameters.Add("username", OracleDbType.Varchar2).Value = username;
-
-                OracleDataReader reader = cmd.ExecuteReader();
-
-                if (reader.Read()) // If a row is found
+                using (OracleConnection conn = new OracleConnection(DBHelper.ConnectionString))
                 {
-                    string storedPassword = reader["Passwordhash"].ToString();
-                    string role = reader["Role"].ToString();
-
-                    if (storedPassword == password)
+                    conn.Open();
+                    string query = "SELECT Passwordhash, Role FROM Users WHERE Username = :username";
+                    using (OracleCommand cmd = new OracleCommand(query, conn))
                     {
-                        // BUG FIX #11: Use OrdinalIgnoreCase so role check is case-insensitive.
-                        if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                        cmd.Parameters.Add("username", OracleDbType.Varchar2).Value = username;
+
+                        using (OracleDataReader reader = cmd.ExecuteReader())
                         {
-                               AdminDashboard adminDashboard = new AdminDashboard();
-                               adminDashboard.Show();
-                            this.Hide();
-                        }
-                        else
-                        {
-                            MessageBox.Show("You are not an admin!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            if (reader.Read()) // If a row is found
+                            {
+                                string storedPassword = reader["Passwordhash"].ToString();
+                                string role = reader["Role"].ToString();
+
+                                if (storedPassword == password)
+                                {
+                                    // BUG FIX #11: Use OrdinalIgnoreCase so role check is case-insensitive.
+                                    if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                           AdminDashboard adminDashboard = new AdminDashboard();
+                                           adminDashboard.Show();
+                                        this.Hide();
+                                    }
+                                    else
+                                    {
+                                        MessageBox.Show("You are not an admin!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    }
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Wrong password!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                }
+                            }
+                            else
+                            {
+                                MessageBox.Show("Username not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }
                         }
                     }
-                    else
-                    {
-                        MessageBox.Show("Wrong password!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
                 }
-                else
-                {
-                    MessageBox.Show("Username not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-
-                conn.Close();
             }
             catch (Exception ex)
             {

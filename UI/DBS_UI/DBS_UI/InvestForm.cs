@@ -144,35 +144,44 @@ namespace DBS_UI
                     using (OracleConnection conn = new OracleConnection(Form1.DBHelper.ConnectionString))
                     {
                         conn.Open();
-                        OracleTransaction transaction = conn.BeginTransaction();
-
-                        string insertQuery = "INSERT INTO Transaction (StockID, UserID, TransactionDate, TransactionType, TransactionAmount, Shares) VALUES (:stockId, :userId, TRUNC(SYSDATE), :transactionType, :transactionAmount, :shares)";
-                        using (OracleCommand cmd = new OracleCommand(insertQuery, conn))
+                        using (OracleTransaction transaction = conn.BeginTransaction())
                         {
-                            cmd.Transaction = transaction;
-                            cmd.Parameters.Add("stockId", OracleDbType.Int32).Value = stockId;
-                            cmd.Parameters.Add("userId", OracleDbType.Int32).Value = userId;
-                            cmd.Parameters.Add("transactionType", OracleDbType.Varchar2).Value = actionType;
-                            cmd.Parameters.Add("transactionAmount", OracleDbType.Decimal).Value = transactionAmount;
-                            cmd.Parameters.Add("shares", OracleDbType.Int32).Value = shares;
-
-                            cmd.ExecuteNonQuery();
-                            transaction.Commit();
-
-                            if (actionType == "Buy")
+                            try
                             {
-                                netSharesOwned += shares;
+                                string insertQuery = "INSERT INTO Transaction (StockID, UserID, TransactionDate, TransactionType, TransactionAmount, Shares) VALUES (:stockId, :userId, TRUNC(SYSDATE), :transactionType, :transactionAmount, :shares)";
+                                using (OracleCommand cmd = new OracleCommand(insertQuery, conn))
+                                {
+                                    cmd.Transaction = transaction;
+                                    cmd.Parameters.Add("stockId", OracleDbType.Int32).Value = stockId;
+                                    cmd.Parameters.Add("userId", OracleDbType.Int32).Value = userId;
+                                    cmd.Parameters.Add("transactionType", OracleDbType.Varchar2).Value = actionType;
+                                    cmd.Parameters.Add("transactionAmount", OracleDbType.Decimal).Value = transactionAmount;
+                                    cmd.Parameters.Add("shares", OracleDbType.Int32).Value = shares;
+
+                                    cmd.ExecuteNonQuery();
+                                    transaction.Commit();
+
+                                    if (actionType == "Buy")
+                                    {
+                                        netSharesOwned += shares;
+                                    }
+                                    else
+                                    {
+                                        netSharesOwned -= shares;
+                                    }
+
+                                    lblHoldings.Text = "No. of stocks owned: " + netSharesOwned;
+                                    lblPortfolioValue.Text = "Current value: $" + (netSharesOwned * currentPrice).ToString("F2");
+
+                                    string action = actionType == "Buy" ? "Bought" : "Sold";
+                                    MessageBox.Show(action + " " + shares + " shares of StockID " + stockId + " for $" + transactionAmount.ToString("F2") + " on " + DateTime.Now.ToString("yyyy-MM-dd"));
+                                }
                             }
-                            else
+                            catch (Exception)
                             {
-                                netSharesOwned -= shares;
+                                transaction.Rollback();
+                                throw;
                             }
-
-                            lblHoldings.Text = "No. of stocks owned: " + netSharesOwned;
-                            lblPortfolioValue.Text = "Current value: $" + (netSharesOwned * currentPrice).ToString("F2");
-
-                            string action = actionType == "Buy" ? "Bought" : "Sold";
-                            MessageBox.Show(action + " " + shares + " shares of StockID " + stockId + " for $" + transactionAmount.ToString("F2") + " on " + DateTime.Now.ToString("yyyy-MM-dd"));
                         }
                     }
                 }

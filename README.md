@@ -33,11 +33,10 @@ This project is a stock prediction and portfolio management system built for Dat
 
 ## Setup Notes
 
-1. Create the base Oracle tables from `Tables.txt`.
-2. Run `PLSQL/Schema_Updates.sql` to align the database with the current WinForms code.
-3. Run `PLSQL/InsertPriceData.sql` to create the price insertion procedure.
-4. Update the Oracle connection string in `UI/DBS_UI/DBS_UI/App.config`.
-5. Open `UI/DBS_UI/DBS_UI.sln` in Visual Studio and build the project.
+1. Run the APEX scripts in the `PLSQL` folder in order (`APEX_Step1_Tables.sql`, `APEX_Step2_Sequences_Triggers.sql`, `APEX_Step3_InsertPriceData.sql`, `APEX_Step4_SeedStocks.sql`) to set up the database schema and seed initial data.
+2. (Optional) Run `PLSQL/CreateAppUser.sql` if you want to use a dedicated application database user instead of SYSTEM.
+3. Update the Oracle connection string in `UI/DBS_UI/DBS_UI/App.config` with your database credentials.
+4. Open `UI/DBS_UI/DBS_UI.sln` in Visual Studio and build the project.
 
 For Python data updates, set these environment variables before running `Python/dailyDataAlphaX.py`:
 

@@ -34,7 +34,14 @@ sqlplus /nolog @run_step.sql
 echo.
 echo Running Step 3: Creating Procedures...
 echo connect system/"%DBPASS%"@localhost:1521/%DBSERVICE% > run_step.sql
-echo @"c:\Users\vinay_9sw88ap\Desktop\Project\PLSQL\InsertPriceData.sql" >> run_step.sql
+echo @"c:\Users\vinay_9sw88ap\Desktop\Project\PLSQL\APEX_Step3_InsertPriceData.sql" >> run_step.sql
+echo exit >> run_step.sql
+sqlplus /nolog @run_step.sql
+
+echo.
+echo Running Step 4: Seeding Initial Stocks...
+echo connect system/"%DBPASS%"@localhost:1521/%DBSERVICE% > run_step.sql
+echo @"c:\Users\vinay_9sw88ap\Desktop\Project\PLSQL\APEX_Step4_SeedStocks.sql" >> run_step.sql
 echo exit >> run_step.sql
 sqlplus /nolog @run_step.sql
 

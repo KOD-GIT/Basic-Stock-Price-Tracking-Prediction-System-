@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -39,19 +39,22 @@ namespace DBS_UI
 
             try
             {
-                OracleConnection conn = new OracleConnection(Form1.DBHelper.ConnectionString);
-                conn.Open();
+                using (OracleConnection conn = new OracleConnection(Form1.DBHelper.ConnectionString))
+                {
+                    conn.Open();
 
-                string query = "SELECT * FROM " + tableName;
-                OracleCommand cmd = new OracleCommand(query, conn);
+                    string query = "SELECT * FROM " + tableName;
+                    using (OracleCommand cmd = new OracleCommand(query, conn))
+                    {
+                        using (OracleDataAdapter adapter = new OracleDataAdapter(cmd))
+                        {
+                            DataTable table = new DataTable();
+                            adapter.Fill(table);
 
-                OracleDataAdapter adapter = new OracleDataAdapter(cmd);
-                DataTable table = new DataTable();
-                adapter.Fill(table);
-
-                grid.DataSource = table;
-
-                conn.Close();
+                            grid.DataSource = table;
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {

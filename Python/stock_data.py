@@ -30,8 +30,11 @@ stocks = [
 # Function to download and process stock data
 def download_and_process_stock_data(stock_symbol, stock_id, start_date="2010-01-01", end_date=datetime.today().strftime('%Y-%m-%d')):
     try:
+        # yfinance expects .KS for Samsung Korea, but our DB uses .KQ
+        yf_symbol = "005930.KS" if stock_symbol == "005930.KQ" else stock_symbol
+        
         # Download historical data using yfinance
-        stock_data = yf.download(stock_symbol, start=start_date, end=end_date)
+        stock_data = yf.download(yf_symbol, start=start_date, end=end_date)
         
         # Check if data is empty
         if stock_data.empty:
